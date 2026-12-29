@@ -47,8 +47,7 @@ public class ClientResolverDefault implements ClientResolver {
         return switch (normalize(model)) {
             case GEMINI -> geminiClient;
             case OLLAMA -> ollamaClient;
-            default -> throw new IllegalArgumentException(
-                    "Not supported model: '%s'. Valid values: gemini, ollama".formatted(model));
+            default -> throw unsupported(model);
         };
     }
 
@@ -57,8 +56,7 @@ public class ClientResolverDefault implements ClientResolver {
         return switch (normalize(model)) {
             case GEMINI -> geminiModel;
             case OLLAMA -> ollamaModel;
-            default -> throw new IllegalArgumentException(
-                    "Not supported model: '%s'. Valid values: gemini, ollama".formatted(model));
+            default -> throw unsupported(model);
         };
     }
 
@@ -67,9 +65,13 @@ public class ClientResolverDefault implements ClientResolver {
         return switch (normalize(model)) {
             case GEMINI -> googleVectorStore;
             case OLLAMA -> ollamaVectorStore;
-            default -> throw new IllegalArgumentException(
-                    "Not supported model: '%s'. Valid values: gemini, ollama".formatted(model));
+            default -> throw unsupported(model);
         };
+    }
+
+    private static IllegalArgumentException unsupported(String model) {
+        return new IllegalArgumentException(
+                "Not supported model: '%s'. Valid values: gemini, ollama".formatted(model));
     }
 
     private String normalize(String model) {

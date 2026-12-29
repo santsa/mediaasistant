@@ -38,7 +38,7 @@ Beans exist twice, selected by `@Profile("aws")` vs `@Profile("!aws")`:
 | Document ingestion | `service/DocumentIngestionServiceDefaultImpl` | `service/DocumentIngestionServiceAwsImpl` |
 
 - Any change to one side must be mirrored on the other, or explicitly justified.
-- The `ChatClient` construction (system prompt from `prompts/system-prompt.st` with `{currentDate}`, the five `@Tool` beans, `MedicalAuditAdvisor`, `QuestionAnswerAdvisor` topK 3 / threshold 0.7) is duplicated between `AssistantConfig` and `AssistantConfigAws`. Extracting it into a shared, profile-neutral helper is a good candidate — but the result must produce identical clients in both profiles.
+- The `ChatClient` construction (system prompt from `prompts/system-prompt.st` with `{currentDate}`, the five `@Tool` beans, `MedicalAuditAdvisor`, `QuestionAnswerAdvisor` topK 3 / threshold 0.7) lives in the profile-neutral `config/AssistantChatClientFactory`, used by both `AssistantConfig` and `AssistantConfigAws`. Don't duplicate it back into the profile configs; `AssistantChatClientsTest` checks that all clients are identical.
 - Don't collapse the profile split into `if (profile == ...)` logic; keep bean selection declarative.
 
 ### Spring AI

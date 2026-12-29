@@ -39,7 +39,7 @@ There are two parallel bean graphs selected by `@Profile("aws")` vs `@Profile("!
 | Model selection | `config/ClientResolverDefault` | `config/ClientResolverAws` (rejects anything but `gemini`) |
 | Document ingestion | `service/DocumentIngestionServiceDefaultImpl` | `service/DocumentIngestionServiceAwsImpl` |
 
-`AssistantConfig` and `AssistantConfigAws` duplicate the ChatClient construction (system prompt from `prompts/system-prompt.st` with `{currentDate}` substituted, the five `@Tool` beans, `MedicalAuditAdvisor`, and a `QuestionAnswerAdvisor` topK 3 / threshold 0.7). Keep them in sync.
+`config/AssistantChatClientFactory` (profile-neutral) builds every ChatClient for both `AssistantConfig` and `AssistantConfigAws` (system prompt from `prompts/system-prompt.st` with `{currentDate}` substituted, the five `@Tool` beans, `MedicalAuditAdvisor`, and a `QuestionAnswerAdvisor` topK 3 / threshold 0.7). Change prompt, tools or advisors there, not in the profile configs.
 
 Within dev: `local` gives Ollama its own Chroma collection (`medassistant_ollama`, Ollama embeddings); otherwise `ollamaVectorStore` is an alias of the Google store. `ollama & !local` adds a Bearer-token RestClient/WebClient customizer for Ollama Cloud. Chroma autoconfiguration is excluded globally; Chroma beans are built manually. Provider model settings live in `application-gemini.yaml` / `application-ollama.yaml`; `assistant.ingestion.*-enabled` flags in the profile yamls control startup indexing.
 

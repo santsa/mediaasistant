@@ -32,24 +32,14 @@ public class MedicalAuditAdvisor implements CallAdvisor, StreamAdvisor {
     @Override
     public Flux<ChatClientResponse> adviseStream(ChatClientRequest chatClientRequest,
             StreamAdvisorChain streamAdvisorChain) {
-        String userMessage = chatClientRequest.prompt().getUserMessage().getText();
-        String conversationId = chatClientRequest.context()
-                .getOrDefault(ChatMemory.CONVERSATION_ID, "unknown").toString();
-
-        log.info("AUDIT | conversationId={} | question={}",
-                conversationId, userMessage);
+        auditQuestion(chatClientRequest);
 
         return streamAdvisorChain.nextStream(chatClientRequest);
     }
 
     @Override
     public ChatClientResponse adviseCall(ChatClientRequest chatClientRequest, CallAdvisorChain callAdvisorChain) {
-        String userMessage = chatClientRequest.prompt().getUserMessage().getText();
-        String conversationId = chatClientRequest.context()
-                .getOrDefault(ChatMemory.CONVERSATION_ID, "unknown").toString();
-
-        log.info("AUDIT | conversationId={} | question={}",
-                conversationId, userMessage);
+        String conversationId = auditQuestion(chatClientRequest);
 
         long start = System.currentTimeMillis();
         ChatClientResponse response = callAdvisorChain.nextCall(chatClientRequest);
@@ -65,6 +55,18 @@ public class MedicalAuditAdvisor implements CallAdvisor, StreamAdvisor {
                 conversationId, elapsed, preview);
 
         return response;
+    }
+
+    /** Logs the user's question and returns the conversation id it belongs to. */
+    private String auditQuestion(ChatClientRequest chatClientRequest) {
+        String userMessage = chatClientRequest.prompt().getUserMessage().getText();
+        String conversationId = chatClientRequest.context()
+                .getOrDefault(ChatMemory.CONVERSATION_ID, "unknown").toString();
+
+        log.info("AUDIT | conversationId={} | question={}",
+                conversationId, userMessage);
+
+        return conversationId;
     }
 
 }

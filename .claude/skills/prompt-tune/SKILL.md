@@ -16,10 +16,10 @@ Prompts live in `src/main/resources/prompts/<name>.st`. The first argument is th
 - Read the prompt and find where it is used: `grep -rn "<name>.st" src/main/java`.
 - From the Java code, note:
   - **Variables** passed to `PromptTemplate.render(Map.of(...))` / `.create(...)`. Every `{var}` in the file must still be provided, and no new `{var}` may be added without changing the code (StringTemplate fails at runtime on missing vars). Literal braces must stay escaped.
-  - Exception: `system-prompt.st` is **not** rendered by StringTemplate — `AssistantConfig` / `AssistantConfigAws` read it as a string and do `.replace("{currentDate}", ...)`. Keep `{currentDate}` exactly as written; any other `{...}` would be sent to the model literally.
+  - Exception: `system-prompt.st` is **not** rendered by StringTemplate — `AssistantChatClientFactory` reads it as a string and does `.replace("{currentDate}", ...)`. Keep `{currentDate}` exactly as written; any other `{...}` would be sent to the model literally.
   - **Output contract**: if the caller uses `.entity(SomeRecord.class)` (e.g. classification into `QueryType`, appointment extraction, structured analysis), the prompt must keep asking for exactly those fields/enum values. Check the record/enum.
   - **Role in the flow**: system vs user message, which tools the client has (the prompt may reference tool usage), whether its output feeds another prompt (orchestrator workers → synthesis, extraction → proposal).
-- `system-prompt.st` is shared by **both** profiles (`AssistantConfig` and `AssistantConfigAws`): changes affect every chat and tool call.
+- `system-prompt.st` is shared by **both** profiles (via `AssistantChatClientFactory`): changes affect every chat and tool call.
 
 ## 2. Baseline
 
