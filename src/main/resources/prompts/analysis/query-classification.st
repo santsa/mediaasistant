@@ -1,0 +1,1 @@
+Classify the following query of patient. Determine type of query. Provide a brief explanation of the classification resul. Query of the patient: {query}

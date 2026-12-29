@@ -23,7 +23,8 @@ class ClinicalWorkerTest {
     void analyze_rendersClinicalTemplateWithSymptomsAndReturnsModelContent() {
         ClinicalWorker worker = new ClinicalWorker(clientResolver);
         ReflectionTestUtils.setField(worker, "clinicalResource",
-                new ClassPathResource("prompts/orchestrator-worker-clinical.st"));
+                new ClassPathResource("prompts/orchestrator/worker-clinical.st"));
+        ReflectionTestUtils.setField(worker, "clinicalSystemResource", new ClassPathResource("prompts/orchestrator/worker-clinical-system.st"));
         worker.init();
         FakeChatModel model = new FakeChatModel("clinical analysis");
         when(clientResolver.resolveModel("ollama")).thenReturn(model);

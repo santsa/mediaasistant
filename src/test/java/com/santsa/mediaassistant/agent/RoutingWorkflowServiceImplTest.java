@@ -38,10 +38,14 @@ class RoutingWorkflowServiceImplTest {
     @BeforeEach
     void setUp() {
         service = new RoutingWorkflowServiceImpl(clientResolver, analysisService, new MedicalAuditAdvisor());
-        ReflectionTestUtils.setField(service, "emergencyResource", new ClassPathResource("prompts/routing-emergency.st"));
-        ReflectionTestUtils.setField(service, "generalResource", new ClassPathResource("prompts/routing-general.st"));
-        ReflectionTestUtils.setField(service, "prescriptionResource", new ClassPathResource("prompts/routing-prescription.st"));
-        ReflectionTestUtils.setField(service, "symptomResource", new ClassPathResource("prompts/routing-symptom.st"));
+        ReflectionTestUtils.setField(service, "emergencyResource", new ClassPathResource("prompts/routing/emergency.st"));
+        ReflectionTestUtils.setField(service, "generalResource", new ClassPathResource("prompts/routing/general.st"));
+        ReflectionTestUtils.setField(service, "prescriptionResource", new ClassPathResource("prompts/routing/prescription.st"));
+        ReflectionTestUtils.setField(service, "symptomResource", new ClassPathResource("prompts/routing/symptom.st"));
+        ReflectionTestUtils.setField(service, "emergencySystemResource", new ClassPathResource("prompts/routing/emergency-system.st"));
+        ReflectionTestUtils.setField(service, "generalSystemResource", new ClassPathResource("prompts/routing/general-system.st"));
+        ReflectionTestUtils.setField(service, "prescriptionSystemResource", new ClassPathResource("prompts/routing/prescription-system.st"));
+        ReflectionTestUtils.setField(service, "symptomSystemResource", new ClassPathResource("prompts/routing/symptom-system.st"));
         service.init();
     }
 
@@ -52,10 +56,15 @@ class RoutingWorkflowServiceImplTest {
 
     static Stream<Arguments> modelRoutes() {
         return Stream.of(
-                Arguments.of(QueryType.EMERGENCY, "specialyst in medical urgency", "URGENCIA MÉDICA"),
-                Arguments.of(QueryType.SYMPTOM_REPORT, "specialyst in symptom analisy", "A patient reports symptoms"),
-                Arguments.of(QueryType.GENERAL_QUESTION, "educational doctor", "An educational medical inquiry"),
-                Arguments.of(QueryType.PRESCRIPTION_REQUEST, "clinical pharmacologist",
+                Arguments.of(QueryType.EMERGENCY,
+                        "You are a specialyst in medical urgency. Must response directly and briefly.",
+                        "URGENCIA MÉDICA"),
+                Arguments.of(QueryType.SYMPTOM_REPORT, "You are a specialyst in symptom analisy.", "A patient reports symptoms"),
+                Arguments.of(QueryType.GENERAL_QUESTION,
+                        "You are an educational doctor. Response with detail and clarify.",
+                        "An educational medical inquiry"),
+                Arguments.of(QueryType.PRESCRIPTION_REQUEST,
+                        "You are a clinical pharmacologist, Mus inform about non-prescription medications.",
                         "A patient makes an inquiry related to medication"));
     }
 
@@ -70,7 +79,7 @@ class RoutingWorkflowServiceImplTest {
         String result = service.routeQuery("my query", "gemini", 1L);
 
         assertThat(result).isEqualTo("routed answer");
-        assertThat(model.lastSystemText()).contains(expectedSystem);
+        assertThat(model.lastSystemText()).isEqualTo(expectedSystem);
         assertThat(model.lastUserText()).startsWith(expectedTemplateStart).contains("my query");
     }
 

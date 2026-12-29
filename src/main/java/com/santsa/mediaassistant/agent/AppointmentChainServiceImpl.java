@@ -30,19 +30,29 @@ public class AppointmentChainServiceImpl implements AppointmentChainService {
     private final AppointmentService appointmentService;
     private final PendingBookingStore pendingBookingStore;
 
-    @Value("classpath:prompts/appointment-extraction.st")
+    @Value("classpath:prompts/appointment/extraction.st")
     private Resource extractionResource;
 
-    @Value("classpath:prompts/appointment-confirmation.st")
+    @Value("classpath:prompts/appointment/confirmation.st")
     private Resource confirmationResource;
+
+    @Value("classpath:prompts/appointment/extraction-system.st")
+    private Resource extractionSystemResource;
+
+    @Value("classpath:prompts/appointment/confirmation-system.st")
+    private Resource confirmationSystemResource;
 
     private PromptTemplate extractionTemplate;
     private PromptTemplate confirmationTemplate;
+    private PromptTemplate extractionSystemTemplate;
+    private PromptTemplate confirmationSystemTemplate;
 
     @PostConstruct
     void init() {
         extractionTemplate = new PromptTemplate(extractionResource);
         confirmationTemplate = new PromptTemplate(confirmationResource);
+        extractionSystemTemplate = new PromptTemplate(extractionSystemResource);
+        confirmationSystemTemplate = new PromptTemplate(confirmationSystemResource);
     }
 
     @Override
@@ -60,8 +70,7 @@ public class AppointmentChainServiceImpl implements AppointmentChainService {
 
         AppointmentRequest extracted = ChatClient.create(clientResolver.resolveModel(model))
                 .prompt()
-                .system("You are a data extractor. " +
-                        "You must to extract exactly the text contain, without change and interpret nothing")
+                .system(extractionSystemTemplate.render())
                 .user(prompt)
                 .call()
                 .entity(AppointmentRequest.class);
@@ -99,8 +108,7 @@ public class AppointmentChainServiceImpl implements AppointmentChainService {
 
         return ChatClient.create(clientResolver.resolveModel(model))
                 .prompt()
-                .system("You are a gestion assitant of medical appointments. " +
-                        "Select the best appointment and complete all fields")
+                .system(confirmationSystemTemplate.render())
                 .user(prompt)
                 .call()
                 .entity(AppointmentSelection.class);

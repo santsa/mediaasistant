@@ -49,8 +49,10 @@ class AppointmentChainServiceImplTest {
     void setUp() {
         store = new PendingBookingStore();
         service = new AppointmentChainServiceImpl(clientResolver, appointmentService, store);
-        ReflectionTestUtils.setField(service, "extractionResource", new ClassPathResource("prompts/appointment-extraction.st"));
-        ReflectionTestUtils.setField(service, "confirmationResource", new ClassPathResource("prompts/appointment-confirmation.st"));
+        ReflectionTestUtils.setField(service, "extractionResource", new ClassPathResource("prompts/appointment/extraction.st"));
+        ReflectionTestUtils.setField(service, "confirmationResource", new ClassPathResource("prompts/appointment/confirmation.st"));
+        ReflectionTestUtils.setField(service, "extractionSystemResource", new ClassPathResource("prompts/appointment/extraction-system.st"));
+        ReflectionTestUtils.setField(service, "confirmationSystemResource", new ClassPathResource("prompts/appointment/confirmation-system.st"));
         service.init();
     }
 
@@ -89,7 +91,11 @@ class AppointmentChainServiceImplTest {
             assertThat(model.callCount()).isEqualTo(2);
             assertThat(model.prompts().get(0).getUserMessage().getText())
                     .contains("Cardiologist on December 1st please");
+            assertThat(model.prompts().get(0).getSystemMessage().getText()).isEqualTo("You are a data extractor. "
+                    + "You must to extract exactly the text contain, without change and interpret nothing");
             assertThat(model.lastUserText()).contains("Cardiologist on December 1st please").contains("Ana García");
+            assertThat(model.lastSystemText()).isEqualTo("You are a gestion assitant of medical appointments. "
+                    + "Select the best appointment and complete all fields");
         }
 
         @Test

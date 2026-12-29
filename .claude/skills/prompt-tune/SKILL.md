@@ -1,25 +1,25 @@
 ---
 name: prompt-tune
-description: Improves one of the StringTemplate prompts in src/main/resources/prompts/*.st (system prompt, routing, orchestrator, analysis, appointment chain…) while keeping its template variables and the code contract that uses it, and compares model output before and after with the same inputs. Use it when the user asks to tune, improve, rewrite, shorten or fix the behavior of a prompt or of the assistant's answers.
+description: Improves one of the StringTemplate prompts in src/main/resources/prompts/**/*.st (system prompt, routing, orchestrator, analysis, appointment chain…) while keeping its template variables and the code contract that uses it, and compares model output before and after with the same inputs. Use it when the user asks to tune, improve, rewrite, shorten or fix the behavior of a prompt or of the assistant's answers.
 arguments: [prompt]
-argument-hint: '<prompt-name (e.g. routing-symptom)> ["desired change"]'
+argument-hint: '<prompt-name (e.g. routing/symptom)> ["desired change"]'
 ---
 
 # Prompt tune — mediaassistant
 
 Prompt: `$prompt` (full arguments: `$ARGUMENTS`).
 
-Prompts live in `src/main/resources/prompts/<name>.st`. The first argument is the file name with or without `.st`; the rest is the desired change. If no prompt is given, list the available files and ask. If the change is vague ("make it better"), ask what is wrong today (examples of bad answers help most).
+Prompts live in `src/main/resources/prompts/<feature>/<name>.st`. The first argument is `<feature>/<name>` with or without `.st`; the rest is the desired change. If no prompt is given, list the available files and ask. If the change is vague ("make it better"), ask what is wrong today (examples of bad answers help most).
 
 ## 1. Understand the contract
 
-- Read the prompt and find where it is used: `grep -rn "<name>.st" src/main/java`.
+- Read the prompt and find where it is used: `grep -rn "<feature>/<name>.st" src/main/java`.
 - From the Java code, note:
   - **Variables** passed to `PromptTemplate.render(Map.of(...))` / `.create(...)`. Every `{var}` in the file must still be provided, and no new `{var}` may be added without changing the code (StringTemplate fails at runtime on missing vars). Literal braces must stay escaped.
-  - Exception: `system-prompt.st` is **not** rendered by StringTemplate — `AssistantChatClientFactory` reads it as a string and does `.replace("{currentDate}", ...)`. Keep `{currentDate}` exactly as written; any other `{...}` would be sent to the model literally.
+  - Exception: `assistant/system.st` is **not** rendered by StringTemplate — `AssistantChatClientFactory` reads it as a string and does `.replace("{currentDate}", ...)`. Keep `{currentDate}` exactly as written; any other `{...}` would be sent to the model literally.
   - **Output contract**: if the caller uses `.entity(SomeRecord.class)` (e.g. classification into `QueryType`, appointment extraction, structured analysis), the prompt must keep asking for exactly those fields/enum values. Check the record/enum.
   - **Role in the flow**: system vs user message, which tools the client has (the prompt may reference tool usage), whether its output feeds another prompt (orchestrator workers → synthesis, extraction → proposal).
-- `system-prompt.st` is shared by **both** profiles (via `AssistantChatClientFactory`): changes affect every chat and tool call.
+- `assistant/system.st` and `assistant/rag-context.st` are shared by **both** profiles (via `AssistantChatClientFactory`): changes affect every chat and tool call.
 
 ## 2. Baseline
 

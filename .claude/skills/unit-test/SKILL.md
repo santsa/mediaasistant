@@ -51,7 +51,7 @@ when(chatClient.prompt().user(anyString()).toolContext(anyMap()).call().content(
 ```
 - Match the chain exactly to what the code uses (`.system(...)`, `.advisors(...)`, `.entity(SomeClass.class)` for structured output, `.stream().content()` → return `Flux.just(...)`).
 - To verify the `toolContext`, use an `ArgumentCaptor<Map<String,Object>>` and assert on `userId` and `role`.
-- Classes that load a `PromptTemplate` in `@PostConstruct` from `@Value("classpath:prompts/...")`: set the `Resource` with `ReflectionTestUtils.setField(obj, "field", new ClassPathResource("prompts/x.st"))` and call the `@PostConstruct` method manually.
+- Classes that load a `PromptTemplate` in `@PostConstruct` from `@Value("classpath:prompts/...")`: set the `Resource` with `ReflectionTestUtils.setField(obj, "field", new ClassPathResource("prompts/<feature>/x.st"))` and call the `@PostConstruct` method manually.
 
 ### ClientResolver
 `ClientResolverAws` must reject anything other than `gemini`; `ClientResolverDefault` must resolve `gemini`, `ollama` and the default value. Pass `ChatClient` mocks through the constructor.

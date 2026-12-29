@@ -34,7 +34,7 @@ public class OpenAgentServiceImpl implements OpenAgentService {
     private final PatientInfoTool patientInfoTool;
     private final DrugInfoTool drugInfoTool;
 
-    @Value("classpath:prompts/open-agent.st")
+    @Value("classpath:prompts/open-agent/system.st")
     private Resource agentResource;
 
     private PromptTemplate agentTemplate;

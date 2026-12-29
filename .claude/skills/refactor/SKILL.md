@@ -38,11 +38,11 @@ Beans exist twice, selected by `@Profile("aws")` vs `@Profile("!aws")`:
 | Document ingestion | `service/DocumentIngestionServiceDefaultImpl` | `service/DocumentIngestionServiceAwsImpl` |
 
 - Any change to one side must be mirrored on the other, or explicitly justified.
-- The `ChatClient` construction (system prompt from `prompts/system-prompt.st` with `{currentDate}`, the five `@Tool` beans, `MedicalAuditAdvisor`, `QuestionAnswerAdvisor` topK 3 / threshold 0.7) lives in the profile-neutral `config/AssistantChatClientFactory`, used by both `AssistantConfig` and `AssistantConfigAws`. Don't duplicate it back into the profile configs; `AssistantChatClientsTest` checks that all clients are identical.
+- The `ChatClient` construction (system prompt from `prompts/assistant/system.st` with `{currentDate}`, the five `@Tool` beans, `MedicalAuditAdvisor`, `QuestionAnswerAdvisor` topK 3 / threshold 0.7) lives in the profile-neutral `config/AssistantChatClientFactory`, used by both `AssistantConfig` and `AssistantConfigAws`. Don't duplicate it back into the profile configs; `AssistantChatClientsTest` checks that all clients are identical.
 - Don't collapse the profile split into `if (profile == ...)` logic; keep bean selection declarative.
 
 ### Spring AI
-- Load prompt templates once (`@PostConstruct` / constructor), never per request. Prompts stay in `src/main/resources/prompts/*.st`; don't inline them into Java.
+- Load prompt templates once (`@PostConstruct` / constructor), never per request. Prompts stay in `src/main/resources/prompts/<feature>/*.st`; don't inline them into Java.
 - Keep `toolContext(Map.of("userId", ..., "role", ...))` on every call that can reach a tool — tools rely on it for authorization (`AppointmentBookingTool` requires `ADMIN`).
 - Don't change tool names, `@Tool` descriptions or `@ToolParam` descriptions casually: the model selects tools by them. Treat such edits as behavior-changing.
 - Preserve the chat memory conversation id (`userId`) and the advisor order.

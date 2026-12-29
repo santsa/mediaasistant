@@ -38,7 +38,8 @@ class OrchestratorServiceImplTest {
     void setUp() {
         service = new OrchestratorServiceImpl(clientResolver, new MedicalAuditAdvisor(), bibliographyWorker,
                 clinicalWorker, historyWorker);
-        ReflectionTestUtils.setField(service, "synthesisResurce", new ClassPathResource("prompts/orchestrator-synthesis.st"));
+        ReflectionTestUtils.setField(service, "synthesisResurce", new ClassPathResource("prompts/orchestrator/synthesis.st"));
+        ReflectionTestUtils.setField(service, "synthesisSystemResource", new ClassPathResource("prompts/orchestrator/synthesis-system.st"));
         service.init();
         model = new FakeChatModel("final synthesis");
     }
@@ -66,7 +67,8 @@ class OrchestratorServiceImplTest {
         assertThat(model.callCount()).isEqualTo(1);
         assertThat(model.lastUserText())
                 .contains("BIBLIO-RESULT", "CLINICAL-RESULT", "HISTORY-RESULT", "fever");
-        assertThat(model.lastSystemText()).contains("integrates information from multiple sources");
+        assertThat(model.lastSystemText()).isEqualTo("You are adoctor who integrates "
+                + "information from multiple sources to provide a comprehensive answer.");
     }
 
     @Test

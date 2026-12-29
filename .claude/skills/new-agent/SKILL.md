@@ -28,10 +28,10 @@ Tell the user which pattern you chose and why.
 
 ## 2. Files to create / change
 
-- **Prompt**: `src/main/resources/prompts/<name>.st` (StringTemplate, `{variable}` placeholders, English). One file per distinct prompt. Medical prompts must keep the safety framing of the existing ones (not a diagnosis, recommend a professional, emergency guidance).
+- **Prompt**: `src/main/resources/prompts/<feature>/<name>.st` (StringTemplate, `{variable}` placeholders, English). One file per distinct prompt; the system message goes in `<name>-system.st`. Medical prompts must keep the safety framing of the existing ones (not a diagnosis, recommend a professional, emergency guidance).
 - **Service**: `agent/<Name>Service.java` (interface) + `agent/<Name>ServiceImpl.java`:
   - `@Service @RequiredArgsConstructor @Slf4j`
-  - `@Value("classpath:prompts/<name>.st") private Resource xxxResource;` → `new PromptTemplate(resource)` in `@PostConstruct`. Never load templates per request.
+  - `@Value("classpath:prompts/<feature>/<name>.st") private Resource xxxResource;` → `new PromptTemplate(resource)` in `@PostConstruct`. Never load templates per request.
   - Get the client with `clientResolver.resolve(model)` (never inject a specific ChatClient — that breaks the `aws` profile, which only has Gemini).
   - Pass `.toolContext(Map.of("userId", userId, "role", role))` whenever tools can be reached; use `userId` as the chat memory conversation id if the agent needs memory.
   - Add `MedicalAuditAdvisor` like the other services do.
@@ -54,5 +54,5 @@ Add the endpoint to the endpoints section of `README.md` with a `curl` example i
 ## Don't
 
 - Don't hardcode the model name or bypass `ClientResolver`.
-- Don't inline long prompts in Java.
+- Don't inline prompts in Java, not even short system messages.
 - Don't add write-tools to a new agent without the user's approval.

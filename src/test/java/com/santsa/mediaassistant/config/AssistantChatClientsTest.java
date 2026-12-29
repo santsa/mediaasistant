@@ -80,7 +80,7 @@ class AssistantChatClientsTest {
     void client_sendsSystemPromptWithCurrentDateAndTheFiveTools(Client client) throws IOException {
         create(client, false).prompt().user("question").call().content();
 
-        String template = new ClassPathResource("prompts/system-prompt.st")
+        String template = new ClassPathResource("prompts/assistant/system.st")
                 .getContentAsString(StandardCharsets.UTF_8);
         assertThat(model.lastSystemText())
                 .isEqualTo(template.replace("{currentDate}", LocalDate.now().toString()));

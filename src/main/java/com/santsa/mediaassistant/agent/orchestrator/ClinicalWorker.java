@@ -21,14 +21,19 @@ public class ClinicalWorker {
 
     private final ClientResolver clientResolver;
 
-    @Value("classpath:prompts/orchestrator-worker-clinical.st")
+    @Value("classpath:prompts/orchestrator/worker-clinical.st")
     private Resource clinicalResource;
 
+    @Value("classpath:prompts/orchestrator/worker-clinical-system.st")
+    private Resource clinicalSystemResource;
+
     private PromptTemplate clinicalTemplate;
+    private PromptTemplate clinicalSystemTemplate;
 
     @PostConstruct
     void init() {
         clinicalTemplate = new PromptTemplate(clinicalResource);
+        clinicalSystemTemplate = new PromptTemplate(clinicalSystemResource);
     }
 
     public String analyze(String symptoms, String model) {
@@ -36,7 +41,7 @@ public class ClinicalWorker {
 
         String result = ChatClient.create(clientResolver.resolveModel(model))
                 .prompt()
-                .system("You are an spacialyst in clinical reasoning.")
+                .system(clinicalSystemTemplate.render())
                 .user(prompt)
                 .call()
                 .content();

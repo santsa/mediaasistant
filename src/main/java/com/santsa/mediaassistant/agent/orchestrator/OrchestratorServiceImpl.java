@@ -29,14 +29,19 @@ public class OrchestratorServiceImpl implements OrchestratorService {
         private final ClinicalWorker clinicalWorker;
         private final HistoryWorker historyWorker;
 
-        @Value("classpath:prompts/orchestrator-synthesis.st")
+        @Value("classpath:prompts/orchestrator/synthesis.st")
         private Resource synthesisResurce;
 
+        @Value("classpath:prompts/orchestrator/synthesis-system.st")
+        private Resource synthesisSystemResource;
+
         private PromptTemplate synthesisTemplate;
+        private PromptTemplate synthesisSystemTemplate;
 
         @PostConstruct
         void init() {
                 synthesisTemplate = new PromptTemplate(synthesisResurce);
+                synthesisSystemTemplate = new PromptTemplate(synthesisSystemResource);
         }
 
         public String orchestrate(String symptoms, String model, Long userId) {
@@ -56,7 +61,7 @@ public class OrchestratorServiceImpl implements OrchestratorService {
 
                 String result = ChatClient.create(clientResolver.resolveModel(model))
                                 .prompt()
-                                .system("You are adoctor who integrates information from multiple sources to provide a comprehensive answer.")
+                                .system(synthesisSystemTemplate.render())
                                 .user(synthesisTemplate.render(Map.of(
                                                 "clinicalAnalysis", clinicalAnalysis,
                                                 "historical", historical,

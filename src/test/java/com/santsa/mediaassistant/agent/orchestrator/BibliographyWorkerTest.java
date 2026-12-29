@@ -38,7 +38,8 @@ class BibliographyWorkerTest {
     void setUp() {
         worker = new BibliographyWorker(clientResolver);
         ReflectionTestUtils.setField(worker, "bibliographyResource",
-                new ClassPathResource("prompts/orchestrator-worker-bibliography.st"));
+                new ClassPathResource("prompts/orchestrator/worker-bibliography.st"));
+        ReflectionTestUtils.setField(worker, "bibliographySystemResource", new ClassPathResource("prompts/orchestrator/worker-bibliography-system.st"));
         worker.init();
         when(clientResolver.resolveVectorStore("gemini")).thenReturn(vectorStore);
     }

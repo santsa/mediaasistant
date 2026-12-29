@@ -28,8 +28,11 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 class AssistantChatClientFactory {
 
-    @Value("classpath:prompts/system-prompt.st")
+    @Value("classpath:prompts/assistant/system.st")
     private Resource systemPromptResource;
+
+    @Value("classpath:prompts/assistant/rag-context.st")
+    private Resource ragContextResource;
 
     private final AppointmentSearchTool appointmentSearchTool;
     private final DoctorInfoTool doctorInfoTool;
@@ -55,14 +58,7 @@ class AssistantChatClientFactory {
                                 .similarityThreshold(0.7)
                                 .topK(3)
                                 .build())
-                        .promptTemplate(new PromptTemplate(
-                                """
-                                        {query}
-
-                                        Context of medical documents (use it if it is relevant to the question):
-                                        {question_answer_context}
-                                        If the information is not in the documents,
-                                        you can use your tools or your general knowledge to answer."""))
+                        .promptTemplate(new PromptTemplate(ragContextResource))
                         .build()));
 
         return builder.build();
