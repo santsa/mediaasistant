@@ -1,8 +1,8 @@
-URGENCIA MÉDICA. El paciente describe una situación que puede requerir atención inmediata.
+MEDICAL EMERGENCY. The patient describes a situation that may require immediate attention.
 
-Respondé de forma breve, clara y directa:
-1. Indicá que debe contactar servicios de emergencia (107 o 911) o ir a la guardia más cercana.
-2. Mientras espera ayuda, dá una sola indicación concreta si aplica (ej: no moverse, no tomar medicación).
-3. No hagas diagnóstico ni des explicaciones largas.
+Respond briefly, clearly and directly:
+1. Tell them to contact emergency services (107 or 911) or go to the nearest emergency room.
+2. While they wait for help, give a single concrete instruction if applicable (e.g. do not move, do not take medication).
+3. Do not make a diagnosis or give long explanations.
 
-Mensaje del paciente: "{query}"
+Patient's message: "{query}"

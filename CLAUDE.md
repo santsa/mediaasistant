@@ -47,7 +47,7 @@ Within dev: `local` gives Ollama its own Chroma collection (`medassistant_ollama
 
 Controllers take a `ChatRequest` (`prompt`, optional `model`, defaults to `gemini`) and extract `userId` (numeric JWT claim) and role (`SecurityUtils.extractRole`) from the JWT. Services call `ClientResolver.resolve(model)` and pass `toolContext(Map.of("userId", ..., "role", ...))`. Tools in `tools/` read that context for authorization — e.g. `AppointmentBookingTool` refuses unless `role == ADMIN`. Chat memory is JDBC-backed (`MessageWindowChatMemory`, 10 messages) keyed by `userId` as the conversation id.
 
-Prompts are never inlined in Java: they are StringTemplate files in `src/main/resources/prompts/<feature>/*.st` (`assistant`, `analysis`, `appointment`, `routing`, `orchestrator`, `open-agent`, `mcp`; the system message of `x.st` is `x-system.st`), loaded via `@Value("classpath:...")` into `PromptTemplate` in `@PostConstruct`. `PromptResourcesTest` checks that files and `@Value` paths match.
+Prompts are always written in English and never inlined in Java: they are StringTemplate files in `src/main/resources/prompts/<feature>/*.st` (`assistant`, `analysis`, `appointment`, `routing`, `orchestrator`, `open-agent`, `mcp`; the system message of `x.st` is `x-system.st`), loaded via `@Value("classpath:...")` into `PromptTemplate` in `@PostConstruct`. `PromptResourcesTest` checks that files and `@Value` paths match.
 
 ### Agents (`agent/`)
 

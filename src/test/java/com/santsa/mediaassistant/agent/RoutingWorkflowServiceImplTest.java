@@ -58,7 +58,7 @@ class RoutingWorkflowServiceImplTest {
         return Stream.of(
                 Arguments.of(QueryType.EMERGENCY,
                         "You are a specialyst in medical urgency. Must response directly and briefly.",
-                        "URGENCIA MÉDICA"),
+                        "MEDICAL EMERGENCY"),
                 Arguments.of(QueryType.SYMPTOM_REPORT, "You are a specialyst in symptom analisy.", "A patient reports symptoms"),
                 Arguments.of(QueryType.GENERAL_QUESTION,
                         "You are an educational doctor. Response with detail and clarify.",
