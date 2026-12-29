@@ -92,10 +92,10 @@ class AppointmentChainServiceImplTest {
             assertThat(model.prompts().get(0).getUserMessage().getText())
                     .contains("Cardiologist on December 1st please");
             assertThat(model.prompts().get(0).getSystemMessage().getText()).isEqualTo("You are a data extractor. "
-                    + "You must to extract exactly the text contain, without change and interpret nothing");
+                    + "You must extract exactly what the text contains, without changing or interpreting anything.");
             assertThat(model.lastUserText()).contains("Cardiologist on December 1st please").contains("Ana García");
-            assertThat(model.lastSystemText()).isEqualTo("You are a gestion assitant of medical appointments. "
-                    + "Select the best appointment and complete all fields");
+            assertThat(model.lastSystemText()).isEqualTo("You are a medical appointment management assistant. "
+                    + "Select the best appointment and complete all fields.");
         }
 
         @Test

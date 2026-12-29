@@ -67,7 +67,7 @@ class AnalysisServiceImplTest {
 
         assertThat(result).isEqualTo(ASTHMA);
         assertThat(model.lastUserText())
-                .startsWith("Give me a education medical resum about the following condition: asthma");
+                .startsWith("Give me an educational medical summary of the following condition: asthma");
     }
 
     @Test
@@ -113,9 +113,9 @@ class AnalysisServiceImplTest {
         QueryClassification result = service.classifyQuery("I have chest pain", "ollama", 1L);
 
         assertThat(result).isEqualTo(new QueryClassification(QueryType.EMERGENCY, "Chest pain"));
-        assertThat(model.lastUserText()).startsWith("Classify the following query of patient. "
-                + "Determine type of query. Provide a brief explanation of the classification resul. "
-                + "Query of the patient: I have chest pain");
+        assertThat(model.lastUserText()).startsWith("Classify the following patient query. "
+                + "Determine the type of query. Provide a brief explanation of the classification result. "
+                + "Patient query: I have chest pain");
         verify(clientResolver).resolveModel("ollama");
     }
 }

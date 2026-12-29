@@ -67,7 +67,7 @@ class OrchestratorServiceImplTest {
         assertThat(model.callCount()).isEqualTo(1);
         assertThat(model.lastUserText())
                 .contains("BIBLIO-RESULT", "CLINICAL-RESULT", "HISTORY-RESULT", "fever");
-        assertThat(model.lastSystemText()).isEqualTo("You are adoctor who integrates "
+        assertThat(model.lastSystemText()).isEqualTo("You are a doctor who integrates "
                 + "information from multiple sources to provide a comprehensive answer.");
     }
 

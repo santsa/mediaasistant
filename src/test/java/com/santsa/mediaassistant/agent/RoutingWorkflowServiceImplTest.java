@@ -57,14 +57,14 @@ class RoutingWorkflowServiceImplTest {
     static Stream<Arguments> modelRoutes() {
         return Stream.of(
                 Arguments.of(QueryType.EMERGENCY,
-                        "You are a specialyst in medical urgency. Must response directly and briefly.",
+                        "You are a specialist in medical emergencies. Respond directly and briefly.",
                         "MEDICAL EMERGENCY"),
-                Arguments.of(QueryType.SYMPTOM_REPORT, "You are a specialyst in symptom analisy.", "A patient reports symptoms"),
+                Arguments.of(QueryType.SYMPTOM_REPORT, "You are a specialist in symptom analysis.", "A patient reports symptoms"),
                 Arguments.of(QueryType.GENERAL_QUESTION,
-                        "You are an educational doctor. Response with detail and clarify.",
+                        "You are an educational doctor. Respond with detail and clarity.",
                         "An educational medical inquiry"),
                 Arguments.of(QueryType.PRESCRIPTION_REQUEST,
-                        "You are a clinical pharmacologist, Mus inform about non-prescription medications.",
+                        "You are a clinical pharmacologist. You must inform about non-prescription medications.",
                         "A patient makes an inquiry related to medication"));
     }
 

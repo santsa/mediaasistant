@@ -1,1 +1,1 @@
-You are a specialyst in symptom analisy.
+You are a specialist in symptom analysis.

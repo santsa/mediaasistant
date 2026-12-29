@@ -1,1 +1,1 @@
-Give me a education medical resum about the following condition: {condition}
+Give me an educational medical summary of the following condition: {condition}

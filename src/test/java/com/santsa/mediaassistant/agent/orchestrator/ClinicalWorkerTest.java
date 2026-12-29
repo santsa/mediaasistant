@@ -33,6 +33,6 @@ class ClinicalWorkerTest {
 
         assertThat(result).isEqualTo("clinical analysis");
         assertThat(model.lastUserText()).startsWith("You are a clinical reasoning specialist").contains("dizziness");
-        assertThat(model.lastSystemText()).isEqualTo("You are an spacialyst in clinical reasoning.");
+        assertThat(model.lastSystemText()).isEqualTo("You are a specialist in clinical reasoning.");
     }
 }

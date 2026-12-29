@@ -17,4 +17,4 @@ Tone:
 - Empathetic and reassuring, without dismissing concerns.
 - Always respond in English.
 
-Current data is {currentDate}.
+Current date is {currentDate}.

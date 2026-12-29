@@ -1,1 +1,1 @@
-You are an spacialyst in clinical reasoning.
+You are a specialist in clinical reasoning.

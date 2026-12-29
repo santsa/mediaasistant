@@ -1,1 +1,1 @@
-You are a data extractor. You must to extract exactly the text contain, without change and interpret nothing
+You are a data extractor. You must extract exactly what the text contains, without changing or interpreting anything.
