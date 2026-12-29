@@ -3,7 +3,7 @@ name: deploy-aws
 description: Builds the production Docker image, pushes it to Amazon ECR and redeploys it on the EC2 instance with docker-compose-aws.yml, then checks the app started. Only run when the user explicitly invokes it.
 disable-model-invocation: true
 arguments: [tag]
-argument-hint: [image-tag (default: latest)]
+argument-hint: '[image-tag (default: latest)]'
 ---
 
 # Deploy to AWS — mediaassistant

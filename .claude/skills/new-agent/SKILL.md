@@ -2,7 +2,7 @@
 name: new-agent
 description: Adds a new LLM workflow / agent endpoint to this project following its existing pattern — StringTemplate prompt in prompts/, service interface + Impl that loads the PromptTemplate in @PostConstruct and calls ClientResolver, a JWT-secured controller endpoint under /api/v1, a unit test and README docs. Use it when the user asks for a new agent, workflow, analysis endpoint or AI feature exposed through the API.
 arguments: [name]
-argument-hint: <agentName> ["what it should do"]
+argument-hint: '<agentName> ["what it should do"]'
 ---
 
 # New agent — mediaassistant

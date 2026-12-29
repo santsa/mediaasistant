@@ -2,7 +2,7 @@
 name: prompt-tune
 description: Improves one of the StringTemplate prompts in src/main/resources/prompts/*.st (system prompt, routing, orchestrator, analysis, appointment chain…) while keeping its template variables and the code contract that uses it, and compares model output before and after with the same inputs. Use it when the user asks to tune, improve, rewrite, shorten or fix the behavior of a prompt or of the assistant's answers.
 arguments: [prompt]
-argument-hint: <prompt-name (e.g. routing-symptom)> ["desired change"]
+argument-hint: '<prompt-name (e.g. routing-symptom)> ["desired change"]'
 ---
 
 # Prompt tune — mediaassistant

@@ -2,7 +2,7 @@
 name: smoke-test
 description: Runs an end-to-end smoke test of the running API — starts the local dependencies if needed, gets real JWTs from Keycloak for a PATIENT and an ADMIN user, calls the main /api/v1 endpoints with curl and reports what works and what fails, including role checks. Use it when the user asks to smoke test, try the API, check endpoints end to end, or verify a change in the real running app.
 arguments: [scope, host]
-argument-hint: [chat | agent | analysis | documents | security | all] [host (default http://localhost:8080)]
+argument-hint: '[chat | agent | analysis | documents | security | all] [host (default http://localhost:8080)]'
 ---
 
 # Smoke test — mediaassistant

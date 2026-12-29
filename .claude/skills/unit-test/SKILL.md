@@ -2,7 +2,7 @@
 name: unit-test
 description: Creates unit tests (JUnit 5 + Mockito + AssertJ) for the classes in this Spring Boot 4 / Spring AI 2 project — services, tools, agents, controllers, utils and repositories. Use it when the user asks to create, add or generate unit tests, "unit test", or test coverage for a class or package.
 arguments: [target]
-argument-hint: <ClassName | path | package> [more targets...]
+argument-hint: '<ClassName | path | package> [more targets...]'
 ---
 
 # Unit test — mediaassistant

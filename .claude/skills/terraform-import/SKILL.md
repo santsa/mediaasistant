@@ -3,7 +3,7 @@ name: terraform-import
 description: Imports an AWS resource created in the console into the terraform/ project using its flow — import block in import.tf, ./generate.sh to generate config, review, plan, apply after approval, then remove the import block. Only run when the user explicitly invokes it.
 disable-model-invocation: true
 arguments: [address, id]
-argument-hint: <resource_type.name> <aws-id>
+argument-hint: '<resource_type.name> <aws-id>'
 ---
 
 # Terraform import — mediaassistant

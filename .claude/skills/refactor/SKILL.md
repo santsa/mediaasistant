@@ -2,7 +2,7 @@
 name: refactor
 description: Refactors and optimizes code in this Spring Boot 4 / Spring AI 2 project without changing its behavior — removes duplication, improves structure and naming, and fixes performance issues (JPA queries, prompt loading, HTTP clients, streaming). Use it when the user asks to refactor, clean up, restructure, simplify or optimize a class, package or feature.
 arguments: [target]
-argument-hint: <ClassName | path | package> [focus: refactor | performance | all]
+argument-hint: '<ClassName | path | package> [focus: refactor | performance | all]'
 ---
 
 # Refactor — mediaassistant

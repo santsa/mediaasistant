@@ -2,7 +2,7 @@
 name: new-tool
 description: Adds a new Spring AI @Tool to this project and wires it into every ChatClient that should expose it, in both profiles (AssistantConfig and AssistantConfigAws), with ToolContext-based authorization and a unit test. Use it when the user asks to add, create or expose a new tool, function or capability the model can call.
 arguments: [name]
-argument-hint: <toolName> ["what it does / who may use it"]
+argument-hint: '<toolName> ["what it does / who may use it"]'
 ---
 
 # New tool — mediaassistant
