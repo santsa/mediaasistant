@@ -98,7 +98,7 @@ class AssistantChatClientsTest {
 
     @ParameterizedTest
     @EnumSource
-    void client_withVectorStore_auditsOriginalQuestionThenSendsRagTemplate(Client client, CapturedOutput output)
+    void client_withVectorStore_auditsOriginalQuestionThenAddsContext(Client client, CapturedOutput output)
             throws IOException {
         when(vectorStore.similaritySearch(any(SearchRequest.class)))
                 .thenReturn(List.of(new Document("retrieved text")));
@@ -110,8 +110,9 @@ class AssistantChatClientsTest {
         assertThat(request.getValue().getQuery()).isEqualTo("question");
         assertThat(request.getValue().getTopK()).isEqualTo(3);
         assertThat(request.getValue().getSimilarityThreshold()).isEqualTo(0.7);
-        // Current behavior: the RAG template has no {query}, so it replaces the user's question.
         assertThat(model.lastUserText()).isEqualToNormalizingNewlines("""
+                question
+
                 Context of medical documents (use it if it is relevant to the question):
                 retrieved text
                 If the information is not in the documents,
@@ -121,12 +122,14 @@ class AssistantChatClientsTest {
 
     @ParameterizedTest
     @EnumSource
-    void client_withVectorStoreAndNoMatches_stillSendsRagTemplate(Client client) throws IOException {
+    void client_withVectorStoreAndNoMatches_stillSendsQuestion(Client client) throws IOException {
         when(vectorStore.similaritySearch(any(SearchRequest.class))).thenReturn(List.of());
 
         create(client, true).prompt().user("question").call().content();
 
         assertThat(model.lastUserText()).isEqualToNormalizingNewlines("""
+                question
+
                 Context of medical documents (use it if it is relevant to the question):
                 If the information is not in the documents,
                 you can use your tools or your general knowledge to answer.""");
