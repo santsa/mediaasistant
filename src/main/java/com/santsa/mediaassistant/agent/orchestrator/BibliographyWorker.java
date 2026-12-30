@@ -26,14 +26,19 @@ public class BibliographyWorker {
 
         private final ClientResolver clientResolver;
 
-        @Value("classpath:prompts/orchestrator-worker-bibliography.st")
+        @Value("classpath:prompts/orchestrator/worker-bibliography.st")
         private Resource bibliographyResource;
 
+        @Value("classpath:prompts/orchestrator/worker-bibliography-system.st")
+        private Resource bibliographySystemResource;
+
         private PromptTemplate bibliographyTemplate;
+        private PromptTemplate bibliographySystemTemplate;
 
         @PostConstruct
         void init() {
                 bibliographyTemplate = new PromptTemplate(bibliographyResource);
+                bibliographySystemTemplate = new PromptTemplate(bibliographySystemResource);
         }
 
         private String interpret(List<Document> documents, String symptoms, String model) {
@@ -47,7 +52,7 @@ public class BibliographyWorker {
 
                 String result = ChatClient.create(clientResolver.resolveModel(model))
                                 .prompt()
-                                .system("You are a medical literature specialist.")
+                                .system(bibliographySystemTemplate.render())
                                 .user(prompt)
                                 .call()
                                 .content();

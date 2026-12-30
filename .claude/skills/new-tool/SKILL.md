@@ -1,6 +1,6 @@
 ---
 name: new-tool
-description: Adds a new Spring AI @Tool to this project and wires it into every ChatClient that should expose it, in both profiles (AssistantConfig and AssistantConfigAws), with ToolContext-based authorization and a unit test. Use it when the user asks to add, create or expose a new tool, function or capability the model can call.
+description: Adds a new Spring AI @Tool to this project and wires it into every ChatClient that should expose it, in both profiles (through AssistantChatClientFactory), with ToolContext-based authorization and a unit test. Use it when the user asks to add, create or expose a new tool, function or capability the model can call.
 arguments: [name]
 argument-hint: '<toolName> ["what it does / who may use it"]'
 ---
@@ -55,12 +55,11 @@ The tool must be added in **every** place that should expose it:
 
 | Where | Profile | What to change |
 | --- | --- | --- |
-| `config/AssistantConfig` | `!aws` | inject the tool and add it to `defaultTools(...)` in the shared `createChatClient(...)` helper (used by both the Gemini and Ollama clients) |
-| `config/AssistantConfigAws` | `aws` | inject the tool and add it to the Gemini ChatClient's `defaultTools(...)` |
+| `config/AssistantChatClientFactory` | both | inject the tool and add it to `defaultTools(...)` (used by every Gemini and Ollama client) |
 | `agent/OpenAgentServiceImpl` | both | add it to `.tools(...)` only if the free-form agent should use it (note: it deliberately excludes `AppointmentBookingTool`; write-tools usually stay out) |
 | other agents (`agent/**`) | both | only if that workflow needs it |
 
-After editing, `grep -rn "<ToolClass>" src/main/java` and check that `AssistantConfig` and `AssistantConfigAws` both reference it. Update the "five `@Tool` beans" mention in `CLAUDE.md` if the count changes.
+After editing, `grep -rn "<ToolClass>" src/main/java` and check that `AssistantChatClientFactory` references it, and add it to the expected tools in `AssistantChatClientsTest`. Update the "five `@Tool` beans" mention in `CLAUDE.md` if the count changes.
 
 ## Don't
 

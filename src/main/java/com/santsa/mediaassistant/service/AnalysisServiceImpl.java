@@ -27,14 +27,29 @@ public class AnalysisServiceImpl implements AnalysisService {
 
     private final ClientResolver clientResolver;
 
-    @Value("classpath:prompts/structured-analysis.st")
+    @Value("classpath:prompts/analysis/structured-analysis.st")
     private Resource structuredAnalysisPrompt;
 
+    @Value("classpath:prompts/analysis/condition-summary.st")
+    private Resource conditionSummaryPrompt;
+
+    @Value("classpath:prompts/analysis/related-conditions.st")
+    private Resource relatedConditionsPrompt;
+
+    @Value("classpath:prompts/analysis/query-classification.st")
+    private Resource queryClassificationPrompt;
+
     private PromptTemplate structuredAnalysisTemplate;
+    private PromptTemplate conditionSummaryTemplate;
+    private PromptTemplate relatedConditionsTemplate;
+    private PromptTemplate queryClassificationTemplate;
 
     @PostConstruct
     void init() {
         structuredAnalysisTemplate = new PromptTemplate(structuredAnalysisPrompt);
+        conditionSummaryTemplate = new PromptTemplate(conditionSummaryPrompt);
+        relatedConditionsTemplate = new PromptTemplate(relatedConditionsPrompt);
+        queryClassificationTemplate = new PromptTemplate(queryClassificationPrompt);
     }
 
     @Override
@@ -45,7 +60,7 @@ public class AnalysisServiceImpl implements AnalysisService {
         return clientResolver.resolve(model)
                 .prompt()
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(userId)))
-                .user("Give me a education medical resum about the following condition: " + condition)
+                .user(conditionSummaryTemplate.render(Map.of("condition", condition)))
                 .call()
                 .entity(ConditionSummary.class);
 
@@ -57,7 +72,7 @@ public class AnalysisServiceImpl implements AnalysisService {
         return clientResolver.resolve(model)
                 .prompt()
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(userId)))
-                .user("List 3 related medical conditions for the following symptoms: " + symptoms)
+                .user(relatedConditionsTemplate.render(Map.of("symptoms", symptoms)))
                 .call()
                 .entity(new ParameterizedTypeReference<>() {
                 });
@@ -83,12 +98,7 @@ public class AnalysisServiceImpl implements AnalysisService {
 
         return ChatClient.create(clientResolver.resolveModel(model))
                 .prompt()
-                .user("Classify the following query of patient. " +
-                        "Determine type of query. "
-                        +
-                        "Provide a brief explanation of the classification resul. "
-                        +
-                        "Query of the patient: " + query)
+                .user(queryClassificationTemplate.render(Map.of("query", query)))
                 .advisors(a -> a.param(ChatMemory.CONVERSATION_ID, String.valueOf(userId)))
                 .call()
                 .entity(QueryClassification.class);

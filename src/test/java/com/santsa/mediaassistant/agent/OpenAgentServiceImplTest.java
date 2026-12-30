@@ -42,7 +42,7 @@ class OpenAgentServiceImplTest {
                 new DoctorInfoTool(mock(DoctorService.class)),
                 new PatientInfoTool(mock(PatientService.class)),
                 new DrugInfoTool(mock(DrugInfoService.class)));
-        ReflectionTestUtils.setField(service, "agentResource", new ClassPathResource("prompts/open-agent.st"));
+        ReflectionTestUtils.setField(service, "agentResource", new ClassPathResource("prompts/open-agent/system.st"));
         service.init();
         model = new FakeChatModel("agent answer");
         when(clientResolver.resolveModel("gemini")).thenReturn(model);

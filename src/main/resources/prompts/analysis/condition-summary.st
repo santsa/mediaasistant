@@ -1,0 +1,1 @@
+Give me an educational medical summary of the following condition: {condition}

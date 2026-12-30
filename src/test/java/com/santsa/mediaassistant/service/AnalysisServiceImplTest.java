@@ -46,7 +46,10 @@ class AnalysisServiceImplTest {
     void setUp() {
         service = new AnalysisServiceImpl(clientResolver);
         ReflectionTestUtils.setField(service, "structuredAnalysisPrompt",
-                new ClassPathResource("prompts/structured-analysis.st"));
+                new ClassPathResource("prompts/analysis/structured-analysis.st"));
+        ReflectionTestUtils.setField(service, "conditionSummaryPrompt", new ClassPathResource("prompts/analysis/condition-summary.st"));
+        ReflectionTestUtils.setField(service, "relatedConditionsPrompt", new ClassPathResource("prompts/analysis/related-conditions.st"));
+        ReflectionTestUtils.setField(service, "queryClassificationPrompt", new ClassPathResource("prompts/analysis/query-classification.st"));
         service.init();
     }
 
@@ -64,7 +67,7 @@ class AnalysisServiceImplTest {
 
         assertThat(result).isEqualTo(ASTHMA);
         assertThat(model.lastUserText())
-                .startsWith("Give me a education medical resum about the following condition: asthma");
+                .startsWith("Give me an educational medical summary of the following condition: asthma");
     }
 
     @Test
@@ -110,7 +113,9 @@ class AnalysisServiceImplTest {
         QueryClassification result = service.classifyQuery("I have chest pain", "ollama", 1L);
 
         assertThat(result).isEqualTo(new QueryClassification(QueryType.EMERGENCY, "Chest pain"));
-        assertThat(model.lastUserText()).contains("Query of the patient: I have chest pain");
+        assertThat(model.lastUserText()).startsWith("Classify the following patient query. "
+                + "Determine the type of query. Provide a brief explanation of the classification result. "
+                + "Patient query: I have chest pain");
         verify(clientResolver).resolveModel("ollama");
     }
 }

@@ -23,16 +23,16 @@ public class AssistantServiceImpl implements AssistantService {
 
     private final ClientResolver clientResolver;
 
-    @Value("classpath:prompts/explain-condition.st")
+    @Value("classpath:prompts/assistant/explain-condition.st")
     private Resource explainConditionPrompt;
 
-    @Value("classpath:prompts/symptoms-analysis.st")
+    @Value("classpath:prompts/assistant/symptoms-analysis.st")
     private Resource symptomsAnalysisPrompt;
 
-    @Value("classpath:prompts/diagnosis-cot.st")
+    @Value("classpath:prompts/assistant/diagnosis-cot.st")
     private Resource diagnosisWithReasoningPrompt;
 
-    @Value("classpath:prompts/consult.st")
+    @Value("classpath:prompts/assistant/consult.st")
     private Resource consultPrompt;
 
     private PromptTemplate explainConditionTemplate;

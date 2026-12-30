@@ -39,10 +39,10 @@ class AssistantServiceImplTest {
                 .build();
         chatModel = new FakeChatModel("model answer").streaming("Hel", "lo");
         service = new AssistantServiceImpl(clientResolver, chatMemory);
-        ReflectionTestUtils.setField(service, "explainConditionPrompt", new ClassPathResource("prompts/explain-condition.st"));
-        ReflectionTestUtils.setField(service, "symptomsAnalysisPrompt", new ClassPathResource("prompts/symptoms-analysis.st"));
-        ReflectionTestUtils.setField(service, "diagnosisWithReasoningPrompt", new ClassPathResource("prompts/diagnosis-cot.st"));
-        ReflectionTestUtils.setField(service, "consultPrompt", new ClassPathResource("prompts/consult.st"));
+        ReflectionTestUtils.setField(service, "explainConditionPrompt", new ClassPathResource("prompts/assistant/explain-condition.st"));
+        ReflectionTestUtils.setField(service, "symptomsAnalysisPrompt", new ClassPathResource("prompts/assistant/symptoms-analysis.st"));
+        ReflectionTestUtils.setField(service, "diagnosisWithReasoningPrompt", new ClassPathResource("prompts/assistant/diagnosis-cot.st"));
+        ReflectionTestUtils.setField(service, "consultPrompt", new ClassPathResource("prompts/assistant/consult.st"));
         service.init();
     }
 

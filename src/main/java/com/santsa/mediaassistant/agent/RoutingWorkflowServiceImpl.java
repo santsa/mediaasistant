@@ -27,22 +27,38 @@ public class RoutingWorkflowServiceImpl implements RoutingWorkflowService {
     private final AnalysisService analysisService;
     private final MedicalAuditAdvisor medicalAuditAdvisor;
 
-    @Value("classpath:prompts/routing-emergency.st")
+    @Value("classpath:prompts/routing/emergency.st")
     private Resource emergencyResource;
 
-    @Value("classpath:prompts/routing-general.st")
+    @Value("classpath:prompts/routing/general.st")
     private Resource generalResource;
 
-    @Value("classpath:prompts/routing-prescription.st")
+    @Value("classpath:prompts/routing/prescription.st")
     private Resource prescriptionResource;
 
-    @Value("classpath:prompts/routing-symptom.st")
+    @Value("classpath:prompts/routing/symptom.st")
     private Resource symptomResource;
+
+    @Value("classpath:prompts/routing/emergency-system.st")
+    private Resource emergencySystemResource;
+
+    @Value("classpath:prompts/routing/symptom-system.st")
+    private Resource symptomSystemResource;
+
+    @Value("classpath:prompts/routing/general-system.st")
+    private Resource generalSystemResource;
+
+    @Value("classpath:prompts/routing/prescription-system.st")
+    private Resource prescriptionSystemResource;
 
     private PromptTemplate emergencyTemplate;
     private PromptTemplate generalTemplate;
     private PromptTemplate prescriptionTemplate;
     private PromptTemplate symptomTemplate;
+    private PromptTemplate emergencySystemTemplate;
+    private PromptTemplate symptomSystemTemplate;
+    private PromptTemplate generalSystemTemplate;
+    private PromptTemplate prescriptionSystemTemplate;
 
     @PostConstruct
     void init() {
@@ -50,6 +66,10 @@ public class RoutingWorkflowServiceImpl implements RoutingWorkflowService {
         generalTemplate = new PromptTemplate(generalResource);
         prescriptionTemplate = new PromptTemplate(prescriptionResource);
         symptomTemplate = new PromptTemplate(symptomResource);
+        emergencySystemTemplate = new PromptTemplate(emergencySystemResource);
+        symptomSystemTemplate = new PromptTemplate(symptomSystemResource);
+        generalSystemTemplate = new PromptTemplate(generalSystemResource);
+        prescriptionSystemTemplate = new PromptTemplate(prescriptionSystemResource);
     }
 
     @Override
@@ -72,7 +92,7 @@ public class RoutingWorkflowServiceImpl implements RoutingWorkflowService {
 
         return ChatClient.create(clientResolver.resolveModel(model))
                 .prompt()
-                .system("You are a specialyst in medical urgency. Must response directly and briefly.")
+                .system(emergencySystemTemplate.render())
                 .user(emergencyTemplate.render(Map.of("query", query)))
                 .advisors(a -> a.advisors(medicalAuditAdvisor)
                         .param(ChatMemory.CONVERSATION_ID, String.valueOf(userId)))
@@ -85,7 +105,7 @@ public class RoutingWorkflowServiceImpl implements RoutingWorkflowService {
 
         return ChatClient.create(clientResolver.resolveModel(model))
                 .prompt()
-                .system("You are a specialyst in symptom analisy.")
+                .system(symptomSystemTemplate.render())
                 .user(symptomTemplate.render(Map.of("query", query)))
                 .advisors(a -> a.advisors(medicalAuditAdvisor)
                         .param(ChatMemory.CONVERSATION_ID, String.valueOf(userId)))
@@ -98,7 +118,7 @@ public class RoutingWorkflowServiceImpl implements RoutingWorkflowService {
 
         return ChatClient.create(clientResolver.resolveModel(model))
                 .prompt()
-                .system("You are an educational doctor. Response with detail and clarify.")
+                .system(generalSystemTemplate.render())
                 .user(generalTemplate.render(Map.of("query", query)))
                 .advisors(a -> a.advisors(medicalAuditAdvisor)
                         .param(ChatMemory.CONVERSATION_ID, String.valueOf(userId)))
@@ -111,7 +131,7 @@ public class RoutingWorkflowServiceImpl implements RoutingWorkflowService {
 
         return ChatClient.create(clientResolver.resolveModel(model))
                 .prompt()
-                .system("You are a clinical pharmacologist, Mus inform about non-prescription medications.")
+                .system(prescriptionSystemTemplate.render())
                 .user(prescriptionTemplate.render(Map.of("query", query)))
                 .advisors(a -> a.advisors(medicalAuditAdvisor)
                         .param(ChatMemory.CONVERSATION_ID, String.valueOf(userId)))

@@ -1,0 +1,1 @@
+List 3 related medical conditions for the following symptoms: {symptoms}

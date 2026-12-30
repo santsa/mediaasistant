@@ -39,7 +39,7 @@ There are two parallel bean graphs selected by `@Profile("aws")` vs `@Profile("!
 | Model selection | `config/ClientResolverDefault` | `config/ClientResolverAws` (rejects anything but `gemini`) |
 | Document ingestion | `service/DocumentIngestionServiceDefaultImpl` | `service/DocumentIngestionServiceAwsImpl` |
 
-`AssistantConfig` and `AssistantConfigAws` duplicate the ChatClient construction (system prompt from `prompts/system-prompt.st` with `{currentDate}` substituted, the five `@Tool` beans, `MedicalAuditAdvisor`, and a `QuestionAnswerAdvisor` topK 3 / threshold 0.7). Keep them in sync.
+`config/AssistantChatClientFactory` (profile-neutral) builds every ChatClient for both `AssistantConfig` and `AssistantConfigAws` (system prompt from `prompts/assistant/system.st` with `{currentDate}` substituted, the five `@Tool` beans, `MedicalAuditAdvisor`, and a `QuestionAnswerAdvisor` topK 3 / threshold 0.7 with template `prompts/assistant/rag-context.st`). Change prompt, tools or advisors there, not in the profile configs.
 
 Within dev: `local` gives Ollama its own Chroma collection (`medassistant_ollama`, Ollama embeddings); otherwise `ollamaVectorStore` is an alias of the Google store. `ollama & !local` adds a Bearer-token RestClient/WebClient customizer for Ollama Cloud. Chroma autoconfiguration is excluded globally; Chroma beans are built manually. Provider model settings live in `application-gemini.yaml` / `application-ollama.yaml`; `assistant.ingestion.*-enabled` flags in the profile yamls control startup indexing.
 
@@ -47,13 +47,13 @@ Within dev: `local` gives Ollama its own Chroma collection (`medassistant_ollama
 
 Controllers take a `ChatRequest` (`prompt`, optional `model`, defaults to `gemini`) and extract `userId` (numeric JWT claim) and role (`SecurityUtils.extractRole`) from the JWT. Services call `ClientResolver.resolve(model)` and pass `toolContext(Map.of("userId", ..., "role", ...))`. Tools in `tools/` read that context for authorization — e.g. `AppointmentBookingTool` refuses unless `role == ADMIN`. Chat memory is JDBC-backed (`MessageWindowChatMemory`, 10 messages) keyed by `userId` as the conversation id.
 
-Prompts are StringTemplate files in `src/main/resources/prompts/*.st`, loaded via `@Value("classpath:...")` into `PromptTemplate` in `@PostConstruct`.
+Prompts are always written in English and never inlined in Java: they are StringTemplate files in `src/main/resources/prompts/<feature>/*.st` (`assistant`, `analysis`, `appointment`, `routing`, `orchestrator`, `open-agent`, `mcp`; the system message of `x.st` is `x-system.st`), loaded via `@Value("classpath:...")` into `PromptTemplate` in `@PostConstruct`. `PromptResourcesTest` checks that files and `@Value` paths match.
 
 ### Agents (`agent/`)
 
-- `RoutingWorkflowServiceImpl`: classifies into `QueryType` (structured output) and dispatches to a `routing-*.st` prompt.
+- `RoutingWorkflowServiceImpl`: classifies into `QueryType` (structured output) and dispatches to a `routing/*.st` prompt.
 - `AppointmentChainServiceImpl`: extract preferences → search slots → propose; `/confirm` re-checks availability and books. Pending selections live in the in-memory `PendingBookingStore` (lost on restart).
-- `orchestrator/`: `OrchestratorServiceImpl` runs `ClinicalWorker`, `BibliographyWorker` (vector store search) and `HistoryWorker` (patient data) and synthesizes with `orchestrator-synthesis.st`; a `/progress` variant streams SSE.
+- `orchestrator/`: `OrchestratorServiceImpl` runs `ClinicalWorker`, `BibliographyWorker` (vector store search) and `HistoryWorker` (patient data) and synthesizes with `orchestrator/synthesis.st`; a `/progress` variant streams SSE.
 - `OpenAgentServiceImpl`: free-form tool-using agent.
 
 ### Security
